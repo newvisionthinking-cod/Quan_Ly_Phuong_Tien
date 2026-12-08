@@ -1,315 +1,387 @@
 <!DOCTYPE html>
-<html lang="vi" class="h-full bg-slate-100">
+<html lang="vi" class="h-full">
 <head>
   <meta charset="UTF-8">
-  <title>Sổ Quản Lý Xe</title>
+  <title>My Garage • Quản Lý Xe Chuyên Nghiệp</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
 
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
   <style>
-    body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
-    .mono-font { font-family: 'JetBrains Mono', monospace; }
-    .card-shadow { box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05), 0 2px 6px -1px rgba(0, 0, 0, 0.02); }
-    .btn-gradient { background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); }
-    .btn-gradient:active { background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%); }
+    body {
+      background-color: #E8EDF3;
+      color: #090D16;
+      -webkit-tap-highlight-color: transparent;
+      letter-spacing: -0.015em;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .card-pro {
+      background: #FFFFFF;
+      border: 1px solid #D5DEE8;
+      box-shadow: 0 2px 6px rgba(9, 13, 22, 0.04), 0 10px 24px -6px rgba(9, 13, 22, 0.06);
+    }
+    .hero-cockpit {
+      background: linear-gradient(145deg, #0B1324 0%, #15223D 55%, #0F1A30 100%);
+      box-shadow: 0 14px 30px -8px rgba(11, 19, 36, 0.45);
+    }
+    .vn-plate {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F1F5F9 100%);
+      border: 1.5px solid #0F172A;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .sheet-animate { animation: slideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
   </style>
 </head>
-<body class="h-full flex flex-col bg-slate-100 text-slate-800 antialiased">
+<body class="h-full flex flex-col antialiased selection:bg-blue-600 selection:text-white">
 
-  <!-- TOP BAR -->
-  <header class="bg-white/90 backdrop-blur-md sticky top-0 z-40 px-4 py-3 border-b border-slate-200">
+  <!-- TOAST THÔNG BÁO -->
+  <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-[60] w-[92%] max-w-sm pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- HEADER -->
+  <header class="bg-white sticky top-0 z-40 border-b border-slate-300/80 px-4 py-3 shadow-xs">
     <div class="max-w-md mx-auto flex items-center justify-between">
       <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-2xl bg-blue-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
-          <i class="fa-solid fa-car-side text-sm"></i>
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center shadow-md shadow-blue-600/25">
+          <i data-lucide="gauge" class="w-4.5 h-4.5"></i>
         </div>
         <div>
-          <h1 class="text-base font-extrabold text-slate-900 tracking-tight">Sổ Xe Thông Minh</h1>
-          <p class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Trợ lý Garage Cá Nhân</p>
+          <h1 class="text-[15px] font-extrabold text-slate-950 leading-tight">MY GARAGE</h1>
+          <p class="text-[11px] text-slate-600 font-semibold">Quản lý vận hành & tiêu hao</p>
         </div>
       </div>
+
       <div class="flex items-center gap-2">
-        <button onclick="openAddVehicleModal()" class="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-600 text-xs font-bold flex items-center gap-1.5 transition active:scale-95 border border-blue-100">
-          <i class="fa-solid fa-plus text-[10px]"></i> Thêm xe
+        <button onclick="openAddVehicleModal()" class="h-8.5 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm shadow-blue-600/25 transition active:scale-95">
+          <i data-lucide="plus" class="w-3.5 h-3.5 stroke-[2.5]"></i>
+          <span>Thêm xe</span>
         </button>
-        <button onclick="loadData()" class="w-8 h-8 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-500 transition active:rotate-180" title="Đồng bộ">
-          <i class="fa-solid fa-rotate-right text-xs"></i>
+        <button id="refreshBtn" onclick="loadData(true)" class="w-8.5 h-8.5 p-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 flex items-center justify-center transition active:scale-95" title="Đồng bộ dữ liệu">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- NỘI DUNG CHÍNH -->
-  <main class="flex-1 max-w-md w-full mx-auto p-4 space-y-4 overflow-y-auto pb-24">
+  <!-- MAIN VIEWPORT -->
+  <main class="flex-1 max-w-md w-full mx-auto px-4 pt-4 pb-28 space-y-4 overflow-y-auto">
 
-    <!-- CẢNH BÁO -->
+    <!-- CẢNH BÁO BẢO DƯỠNG / GIẤY TỜ -->
     <div id="alertsContainer" class="space-y-2 hidden"></div>
 
-    <!-- ==================== TAB 1: NHẬP LIỆU ==================== -->
+    <!-- ==================== TAB 1: GHI CHÉP ==================== -->
     <div id="tabRecordSection" class="space-y-4">
-      
-      <!-- THẺ XE (CHẠM VÀO ĐỂ TỰ ĐỔI ẢNH XE) -->
-      <div class="bg-gradient-to-br from-white to-slate-50 rounded-3xl p-5 border border-slate-200/80 card-shadow relative overflow-hidden">
-        
-        <div class="flex items-center justify-between mb-3">
-          <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Xe đang chọn</span>
-          <span id="vehicleTypeBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
-            Đang tải...
-          </span>
+
+      <!-- THANH CHỌN XE DẠNG PILL -->
+      <div id="vehiclePills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+      <select id="vehicleSelect" onchange="onVehicleChange()" class="hidden"></select>
+
+      <!-- HERO VEHICLE CARD -->
+      <div class="hero-cockpit rounded-2xl overflow-hidden text-white border border-slate-800">
+        <div class="relative h-44 bg-gradient-to-b from-slate-800/60 to-slate-950/90 flex items-center justify-center overflow-hidden border-b border-white/10">
+          <div id="heroGlow" class="absolute w-48 h-24 rounded-full bg-blue-500/25 blur-2xl pointer-events-none"></div>
+
+          <img id="vehicleImage" src="" alt="Ảnh phương tiện" class="w-full h-full object-cover hidden relative z-10">
+          <div id="vehicleSvgFallback" class="w-full h-full flex items-center justify-center p-4 relative z-10"></div>
+
+          <div id="vehicleTypeBadge" class="absolute top-3 left-3 z-20 px-2.5 py-1 rounded-full bg-slate-950/75 backdrop-blur-md border border-white/15 text-[11px] font-bold text-white flex items-center gap-1.5"></div>
+
+          <input type="file" id="changeVehiclePhotoInput" accept="image/*" class="hidden" onchange="handleVehiclePhotoUpload(this)">
+          <button onclick="document.getElementById('changeVehiclePhotoInput').click()" class="absolute bottom-3 right-3 z-20 h-8 px-3 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/20 text-white text-[11px] font-bold flex items-center gap-1.5 transition active:scale-95">
+            <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+            <span>Đổi ảnh xe</span>
+          </button>
         </div>
 
-        <!-- Menu chọn xe -->
-        <div class="relative mb-3">
-          <select id="vehicleSelect" onchange="onVehicleChange()" class="w-full bg-white text-slate-900 font-bold text-base rounded-2xl px-4 py-3 border border-slate-200 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none appearance-none cursor-pointer">
-            <option value="">Đang tải xe...</option>
-          </select>
-          <i class="fa-solid fa-chevron-down absolute right-4 top-4 text-xs text-slate-400 pointer-events-none"></i>
-        </div>
-
-        <!-- KHUNG ẢNH XE THỰC TẾ & NÚT ĐỔI ẢNH -->
-        <input type="file" id="changeVehiclePhotoInput" accept="image/*" class="hidden" onchange="handleVehiclePhotoUpload(this)">
-
-        <div class="bg-white rounded-2xl p-3 border border-slate-100 shadow-inner flex items-center gap-3.5">
-          <!-- Ảnh xe có icon camera nhỏ góc dưới để đổi ảnh nhanh -->
-          <div class="relative w-24 h-20 rounded-xl overflow-hidden bg-slate-50 border border-slate-200/80 shrink-0 group cursor-pointer" onclick="document.getElementById('changeVehiclePhotoInput').click()" title="Bấm để đổi ảnh xe">
-            <img id="vehicleImage" src="" alt="Ảnh xe" class="w-full h-full object-cover">
-            <div class="absolute inset-0 bg-black/30 flex items-center justify-center opacity-80 group-hover:opacity-100 transition">
-              <span class="w-6 h-6 rounded-full bg-white/90 text-slate-700 flex items-center justify-center text-[10px] shadow">
-                <i class="fa-solid fa-camera"></i>
-              </span>
+        <div class="p-4 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h2 id="heroVehicleName" class="text-lg font-extrabold text-white truncate tracking-tight">Chưa có xe</h2>
+            <div class="mt-1.5 inline-flex items-center px-2.5 py-0.5 rounded vn-plate">
+              <span id="heroVehiclePlate" class="font-mono text-xs font-extrabold text-slate-950 tracking-wider">---</span>
             </div>
           </div>
-          
-          <div class="flex-1 min-w-0">
-            <div class="flex justify-between items-start">
-              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Số ODO hiện tại</span>
-              <button onclick="document.getElementById('changeVehiclePhotoInput').click()" class="text-[10px] text-blue-600 font-semibold hover:underline">
-                Đổi ảnh xe
-              </button>
-            </div>
-            <div class="flex items-baseline gap-1 mt-0.5">
-              <span id="currentOdoDisplay" class="mono-font text-2xl font-extrabold text-slate-900 truncate">0</span>
-              <span class="text-xs font-bold text-blue-600 mono-font shrink-0">KM</span>
-            </div>
-            <div id="fuelModeValue" class="text-xs font-extrabold text-emerald-600 flex items-center gap-1.5 mt-1">
-              <i class="fa-solid fa-bolt"></i> EV
+
+          <div class="text-right shrink-0 bg-white/[0.07] border border-white/10 rounded-xl px-3.5 py-2">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-blue-300 block">ODO hiện tại</span>
+            <div class="flex items-baseline justify-end gap-1 mt-0.5">
+              <span id="currentOdoDisplay" class="font-mono tabular text-2xl font-extrabold text-white">0</span>
+              <span class="font-mono text-xs font-bold text-blue-400">km</span>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- CHỤP ẢNH ODO VỚI GEMINI -->
-      <div class="bg-white rounded-3xl p-5 border border-slate-200/80 card-shadow">
+      <!-- KHỐI QUÉT ODO BẰNG GEMINI VISION -->
+      <div class="card-pro rounded-2xl p-4">
         <div class="flex items-center justify-between mb-3">
-          <div class="flex items-center gap-2">
-            <div class="w-2 h-2 rounded-full bg-blue-600 animate-pulse"></div>
-            <span class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">Đọc ODO bằng AI</span>
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-xs">
+              <i data-lucide="scan-line" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <h3 class="text-xs font-extrabold text-slate-900">Đọc ODO tự động</h3>
+              <p class="text-[11px] text-slate-600 font-medium">Trích xuất số km từ ảnh đồng hồ</p>
+            </div>
           </div>
-          <span class="text-[11px] font-medium text-slate-400">Gemini 2.5 Flash</span>
+          <span class="text-[10px] font-extrabold text-blue-700 bg-blue-100 border border-blue-200 px-2 py-0.5 rounded-md">GEMINI AI</span>
         </div>
 
         <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" onchange="handleFileSelected(this)">
         <input type="file" id="galleryInput" accept="image/*" class="hidden" onchange="handleFileSelected(this)">
 
-        <div class="grid grid-cols-2 gap-3">
-          <button onclick="triggerCamera()" class="p-3.5 rounded-2xl bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-xs flex flex-col items-center justify-center gap-1.5 border border-blue-200/60 transition active:scale-95">
-            <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm">
-              <i class="fa-solid fa-camera text-sm"></i>
-            </div>
-            <span>Chụp ODO ngay</span>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="triggerCamera()" class="h-11 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm shadow-blue-600/25 transition active:scale-[0.98]">
+            <i data-lucide="camera" class="w-4 h-4"></i>
+            <span>Chụp công-tơ-mét</span>
           </button>
-          
-          <button onclick="triggerGallery()" class="p-3.5 rounded-2xl bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-xs flex flex-col items-center justify-center gap-1.5 border border-slate-200 transition active:scale-95">
-            <div class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-600 flex items-center justify-center shadow-sm">
-              <i class="fa-solid fa-images text-sm"></i>
-            </div>
-            <span>Chọn từ thư viện</span>
+          <button onclick="triggerGallery()" class="h-11 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-bold text-xs flex items-center justify-center gap-2 transition active:scale-[0.98]">
+            <i data-lucide="image" class="w-4 h-4 text-slate-700"></i>
+            <span>Chọn ảnh có sẵn</span>
           </button>
         </div>
 
-        <div id="aiStatus" class="mt-3 hidden text-center text-xs py-2.5 px-3 rounded-xl bg-blue-50 text-blue-700 border border-blue-200 font-medium"></div>
-        <div id="imagePreviewContainer" class="mt-3 hidden flex justify-center">
-          <img id="imagePreview" class="h-28 rounded-2xl border border-slate-200 object-cover shadow-md">
+        <div id="aiStatus" class="mt-3 hidden text-xs py-2.5 px-3 rounded-xl font-semibold flex items-center justify-center gap-2"></div>
+        <div id="imagePreviewContainer" class="mt-3 hidden">
+          <img id="imagePreview" class="w-full h-32 rounded-xl border border-slate-300 object-cover">
         </div>
       </div>
 
-      <!-- FORM NHẬP CHI PHÍ & ODO -->
-      <div class="bg-white rounded-3xl p-5 border border-slate-200/80 card-shadow space-y-3.5">
-        
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Ngày chi tiêu</label>
-          <input type="date" id="expenseDateInput" class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3 text-xs text-slate-800 font-semibold focus:bg-white focus:border-blue-500 focus:outline-none">
+      <!-- FORM GHI NHẬN CHI PHÍ -->
+      <div class="card-pro rounded-2xl p-4 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+          <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider">Ghi nhận giao dịch</h3>
+          <input type="date" id="expenseDateInput" class="text-xs font-bold text-slate-800 bg-slate-100 border border-slate-300 rounded-lg px-2.5 py-1 focus:ring-2 focus:ring-blue-600 focus:outline-none">
         </div>
 
+        <!-- Chọn Hạng mục -->
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Số ODO (km)</label>
-          <div class="relative">
-            <input type="number" id="odoInput" placeholder="VD: 45200" class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3 text-slate-900 mono-font text-base font-bold focus:bg-white focus:border-blue-500 focus:outline-none">
-            <span class="absolute right-4 top-3.5 text-xs font-bold text-slate-400 mono-font">KM</span>
-          </div>
+          <label class="block text-xs font-bold text-slate-700 mb-2">Hạng mục chi tiêu</label>
+          <div id="categoryGrid" class="grid grid-cols-3 gap-2"></div>
+          <input type="hidden" id="categorySelect" value="Xăng">
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Hạng mục</label>
-            <select id="categorySelect" class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3 text-xs text-slate-800 font-bold focus:bg-white focus:border-blue-500 focus:outline-none">
-            </select>
+        <!-- KHỐI CHI TIẾT HẠNG MỤC BẢO DƯỠNG (CHỈ HIỆN KHI CHỌN BẢO DƯỠNG) -->
+        <div id="maintenanceChecklistSection" class="p-3.5 rounded-xl bg-blue-50/90 border border-blue-200 space-y-2.5 hidden">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-extrabold text-blue-950 flex items-center gap-1.5">
+              <i data-lucide="wrench" class="w-3.5 h-3.5 text-blue-700"></i>
+              <span>Chi tiết hạng mục bảo dưỡng</span>
+            </label>
+            <button type="button" onclick="clearMaintenanceSelection()" class="text-[11px] font-bold text-blue-700 hover:underline">Bỏ chọn</button>
           </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Số tiền (VNĐ)</label>
-            <div class="relative">
-              <input type="number" id="amountInput" placeholder="0" class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3 text-xs mono-font font-bold text-slate-900 focus:bg-white focus:border-blue-500 focus:outline-none">
-              <span class="absolute right-3.5 top-3 text-[11px] font-bold text-slate-400">đ</span>
+          <div id="maintenanceItemsGrid" class="flex flex-wrap gap-1.5"></div>
+          <p class="text-[11px] text-blue-800 font-medium">Chạm để chọn một hoặc nhiều đầu việc, hệ thống sẽ tự tổng hợp vào ghi chú.</p>
+        </div>
+
+        <!-- Số tiền & Mệnh giá nhanh -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-bold text-slate-700">Số tiền thanh toán</label>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="setQuickAmount(50000)" class="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-slate-100 hover:bg-blue-100 border border-slate-300 text-slate-800 transition">50k</button>
+              <button type="button" onclick="setQuickAmount(100000)" class="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-slate-100 hover:bg-blue-100 border border-slate-300 text-slate-800 transition">100k</button>
+              <button type="button" onclick="setQuickAmount(500000)" class="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-slate-100 hover:bg-blue-100 border border-slate-300 text-slate-800 transition">500k</button>
             </div>
           </div>
+          <div class="relative">
+            <input type="number" id="amountInput" oninput="updateFuelPreview()" inputmode="numeric" placeholder="0" class="w-full bg-slate-50 border border-slate-300 rounded-xl pl-3.5 pr-12 py-3 font-mono tabular text-lg font-extrabold text-slate-950 focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 focus:outline-none transition">
+            <span class="absolute right-3.5 top-3.5 text-xs font-extrabold text-slate-500">VNĐ</span>
+          </div>
         </div>
 
+        <!-- Ô ĐƠN GIÁ XĂNG & TỰ ĐỘNG QUY ĐỔI SỐ LÍT (CHỈ HIỆN KHI CHỌN XĂNG) -->
+        <div id="fuelPriceSection" class="p-3 rounded-xl bg-amber-50/90 border border-amber-300/80 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-extrabold text-amber-950 flex items-center gap-1.5">
+              <i data-lucide="fuel" class="w-3.5 h-3.5 text-amber-700"></i>
+              <span>Đơn giá xăng (đ/lít)</span>
+            </label>
+            <span id="calculatedLitersBadge" class="font-mono tabular text-xs font-extrabold text-amber-900 bg-amber-200/80 px-2.5 py-0.5 rounded-md">
+              0.00 lít
+            </span>
+          </div>
+          <div class="relative">
+            <input type="number" id="unitPriceInput" oninput="updateFuelPreview()" inputmode="numeric" placeholder="VD: 20500" class="w-full bg-white border border-amber-300 rounded-xl pl-3.5 pr-16 py-2.5 font-mono tabular text-sm font-extrabold text-slate-950 focus:border-amber-600 focus:ring-2 focus:ring-amber-600/20 focus:outline-none transition">
+            <span class="absolute right-3.5 top-2.5 text-[11px] font-bold text-amber-800">đ / lít</span>
+          </div>
+          <p class="text-[11px] text-amber-800 font-medium">Tự động lưu đơn giá cho lần đổ tiếp theo và tính mức tiêu hao thực tế.</p>
+        </div>
+
+        <!-- Chỉ số ODO -->
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Ghi chú chi tiết</label>
-          <input type="text" id="noteInput" placeholder="VD: Đổ đầy bình xăng 95, sạc điện tại nhà..." class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3 text-xs text-slate-800 focus:bg-white focus:border-blue-500 focus:outline-none">
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Chỉ số ODO ghi nhận</label>
+          <div class="relative">
+            <input type="number" id="odoInput" inputmode="numeric" placeholder="Nhập số km" class="w-full bg-slate-50 border border-slate-300 rounded-xl pl-3.5 pr-12 py-2.5 font-mono tabular text-sm font-bold text-slate-950 focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 focus:outline-none transition">
+            <span class="absolute right-3.5 top-3 text-xs font-bold text-slate-500 font-mono">km</span>
+          </div>
         </div>
 
-        <button id="saveBtn" onclick="saveData()" class="w-full btn-gradient text-white font-bold py-3.5 rounded-2xl shadow-lg shadow-blue-500/25 active:scale-98 transition flex items-center justify-center gap-2 text-sm">
-          <i class="fa-solid fa-check"></i> Lưu Chi Phí
+        <!-- Ghi chú -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Ghi chú chi tiết</label>
+          <input type="text" id="noteInput" placeholder="VD: Đổ đầy bình RON 95, hoặc chi tiết sửa chữa..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs font-medium text-slate-900 focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 focus:outline-none transition">
+        </div>
+
+        <button id="saveBtn" onclick="saveData()" class="w-full h-12 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-sm shadow-md shadow-blue-600/25 transition active:scale-[0.99] flex items-center justify-center gap-2">
+          <i data-lucide="check-circle-2" class="w-4.5 h-4.5"></i>
+          <span>Lưu chi phí</span>
         </button>
       </div>
-
     </div>
 
-    <!-- ==================== TAB 2: DASHBOARD & LỊCH BIỂU ==================== -->
+    <!-- ==================== TAB 2: BÁO CÁO & LỊCH SỬ ==================== -->
     <div id="tabDashboardSection" class="space-y-4 hidden">
-      
-      <!-- BỘ LỌC CHI PHÍ -->
-      <div class="bg-white rounded-3xl p-5 border border-slate-200/80 card-shadow space-y-3">
-        <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
-          <span class="text-xs font-bold uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
-            <i class="fa-solid fa-filter text-blue-600"></i> Bộ Lọc Chi Phí
+
+      <!-- BỘ LỌC -->
+      <div class="card-pro rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-slate-900 flex items-center gap-1.5">
+            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-blue-600"></i>
+            Bộ lọc thống kê
           </span>
-          <button onclick="resetFilters()" class="text-xs text-blue-600 font-semibold hover:underline">Mặc định</button>
+          <button onclick="resetFilters()" class="text-xs font-bold text-blue-600 hover:underline">Đặt lại</button>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Phương tiện</label>
-            <select id="filterVehicle" onchange="renderDashboard()" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs text-slate-800 font-semibold focus:outline-none">
-              <option value="ALL">Toàn bộ xe</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Hạng mục</label>
-            <select id="filterCategory" onchange="renderDashboard()" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs text-slate-800 font-semibold focus:outline-none">
-              <option value="ALL">Tất cả chi phí</option>
-              <option value="Xăng">Xăng</option>
-              <option value="Điện">Điện</option>
-              <option value="Bảo dưỡng">Bảo dưỡng</option>
-              <option value="Rửa xe">Rửa xe</option>
-              <option value="Gửi xe">Gửi xe</option>
-              <option value="Cầu đường">Cầu đường</option>
-              <option value="Khác">Khác</option>
-            </select>
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-[11px] font-semibold text-slate-500 mb-1">Tháng báo cáo</label>
-          <input type="month" id="filterMonth" onchange="renderDashboard()" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs text-slate-800 font-semibold focus:outline-none">
+        <div class="grid grid-cols-3 gap-2">
+          <select id="filterVehicle" onchange="renderDashboard()" class="bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-blue-600 truncate">
+            <option value="ALL">Tất cả xe</option>
+          </select>
+          <select id="filterCategory" onchange="renderDashboard()" class="bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-blue-600">
+            <option value="ALL">Mọi mục</option>
+            <option value="Xăng">Xăng</option>
+            <option value="Điện">Điện</option>
+            <option value="Bảo dưỡng">Bảo dưỡng</option>
+            <option value="Rửa xe">Rửa xe</option>
+            <option value="Gửi xe">Gửi xe</option>
+            <option value="Cầu đường">Cầu đường</option>
+            <option value="Khác">Khác</option>
+          </select>
+          <input type="month" id="filterMonth" onchange="renderDashboard()" class="bg-slate-50 border border-slate-300 rounded-xl px-2 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-blue-600">
         </div>
       </div>
 
-      <!-- KPI METRIC -->
+      <!-- KPI CARDS -->
       <div class="grid grid-cols-2 gap-3">
-        <div class="bg-white rounded-3xl p-4 border border-slate-200/80 card-shadow">
-          <span class="text-xs font-semibold text-slate-400 block">Tổng chi tiêu</span>
-          <span id="dashTotalCost" class="mono-font text-xl font-extrabold text-slate-900 block mt-1">0 đ</span>
-          <span id="dashRecordCount" class="text-[11px] text-blue-600 font-bold mt-1 block">0 khoản chi</span>
+        <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-4 shadow-md border border-slate-700">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-300 block">Tổng chi tiêu</span>
+          <span id="dashTotalCost" class="font-mono tabular text-lg font-extrabold text-white block mt-1">0 đ</span>
+          <span id="dashRecordCount" class="text-[11px] font-semibold text-blue-300 mt-1 block">0 giao dịch</span>
         </div>
-        <div class="bg-white rounded-3xl p-4 border border-slate-200/80 card-shadow">
-          <span class="text-xs font-semibold text-slate-400 block">Tiền Xăng / Điện</span>
-          <span id="dashFuelCost" class="mono-font text-xl font-extrabold text-emerald-600 block mt-1">0 đ</span>
-          <span id="dashFuelPct" class="text-[11px] text-slate-500 font-semibold mt-1 block">0% tổng chi</span>
+        <div class="bg-gradient-to-br from-blue-600 to-indigo-700 text-white rounded-2xl p-4 shadow-md shadow-blue-600/20">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-blue-100 block">Xăng & Điện</span>
+          <span id="dashFuelCost" class="font-mono tabular text-lg font-extrabold text-white block mt-1">0 đ</span>
+          <span id="dashFuelPct" class="text-[11px] font-semibold text-blue-100 mt-1 block">0% tổng chi</span>
         </div>
       </div>
 
-      <!-- CƠ CẤU KHOẢN CHI -->
-      <div class="bg-white rounded-3xl p-5 border border-slate-200/80 card-shadow">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-800 mb-3.5 flex items-center gap-1.5">
-          <i class="fa-solid fa-chart-pie text-blue-600"></i> Cơ cấu khoản chi
+      <!-- HIỆU SUẤT TIÊU HAO XĂNG THỰC TẾ -->
+      <div id="fuelEfficiencyCard" class="card-pro rounded-2xl p-4 hidden">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
+            <i data-lucide="flame" class="w-4 h-4 text-amber-600"></i>
+            Hiệu suất nhiên liệu trung bình
+          </h3>
+          <span class="text-[10px] font-bold text-slate-500">Theo ODO thực tế</span>
+        </div>
+        <div id="fuelEfficiencyList" class="space-y-2.5"></div>
+      </div>
+
+      <!-- PHÂN BỔ THEO HẠNG MỤC -->
+      <div class="card-pro rounded-2xl p-4">
+        <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider mb-3.5 flex items-center gap-1.5">
+          <i data-lucide="bar-chart-3" class="w-4 h-4 text-blue-600"></i>
+          Phân bổ theo hạng mục
         </h3>
         <div id="categoryBreakdown" class="space-y-3"></div>
       </div>
 
-      <!-- LỊCH SỬ CHI PHÍ -->
-      <div class="bg-white rounded-3xl p-5 border border-slate-200/80 card-shadow">
-        <div class="flex items-center justify-between mb-3.5 border-b border-slate-100 pb-2.5">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
-            <i class="fa-solid fa-clock-rotate-left text-blue-600"></i> Lịch Sử Chi Phí
+      <!-- LỊCH SỬ GIAO DỊCH -->
+      <div class="card-pro rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-3 pb-2.5 border-b border-slate-200">
+          <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
+            <i data-lucide="history" class="w-4 h-4 text-blue-600"></i>
+            Lịch sử giao dịch
           </h3>
-          <span id="timelineCount" class="text-[11px] font-bold bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full">0 mục</span>
+          <span id="timelineCount" class="text-xs font-extrabold text-blue-700 bg-blue-100 px-2.5 py-0.5 rounded-md tabular">0</span>
         </div>
-        <div id="expenseTimeline" class="space-y-3"></div>
+        <div id="expenseTimeline" class="space-y-2.5"></div>
       </div>
 
     </div>
-
   </main>
 
-  <!-- THANH BOTTOM NAVIGATION -->
-  <nav class="bg-white/95 backdrop-blur-md fixed bottom-0 left-0 right-0 z-40 border-t border-slate-200 px-6 py-2">
-    <div class="max-w-md mx-auto grid grid-cols-2 gap-4">
-      <button id="navRecordBtn" onclick="switchTab('record')" class="flex flex-col items-center gap-1 py-1 text-blue-600 font-bold transition">
-        <i class="fa-solid fa-pencil text-base"></i>
-        <span class="text-[11px] font-semibold">Cập nhật</span>
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bg-white fixed bottom-0 left-0 right-0 z-40 border-t border-slate-300 px-6 pb-safe shadow-[0_-4px_16px_rgba(0,0,0,0.04)]">
+    <div class="max-w-md mx-auto grid grid-cols-2 h-15 py-1.5">
+      <button id="navRecordBtn" onclick="switchTab('record')" class="flex flex-col items-center justify-center gap-0.5 text-blue-600 font-bold transition">
+        <i data-lucide="plus-circle" class="w-5 h-5"></i>
+        <span class="text-[11px]">Ghi chép</span>
       </button>
-      <button id="navDashboardBtn" onclick="switchTab('dashboard')" class="flex flex-col items-center gap-1 py-1 text-slate-400 font-semibold hover:text-slate-600 transition">
-        <i class="fa-solid fa-chart-simple text-base"></i>
-        <span class="text-[11px] font-semibold">Thống kê</span>
+      <button id="navDashboardBtn" onclick="switchTab('dashboard')" class="flex flex-col items-center justify-center gap-0.5 text-slate-500 font-semibold hover:text-slate-900 transition">
+        <i data-lucide="pie-chart" class="w-5 h-5"></i>
+        <span class="text-[11px]">Báo cáo</span>
       </button>
     </div>
   </nav>
 
-  <!-- MODAL: THÊM XE MỚI (CÓ CHỌN ẢNH XE) -->
-  <div id="addVehicleModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-white w-full max-w-sm rounded-3xl p-6 border border-slate-200 shadow-2xl space-y-3.5">
-      <div class="flex justify-between items-center border-b border-slate-100 pb-3">
-        <h3 class="font-extrabold text-slate-900 text-base flex items-center gap-2">
-          <i class="fa-solid fa-car text-blue-600"></i> Thêm Xe Mới
-        </h3>
-        <button onclick="closeAddVehicleModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center transition">
-          <i class="fa-solid fa-xmark text-sm"></i>
+  <!-- BOTTOM SHEET: THÊM XE MỚI -->
+  <div id="addVehicleModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center hidden">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl space-y-4 sheet-animate border border-slate-200">
+      <div class="w-10 h-1.5 bg-slate-300 rounded-full mx-auto sm:hidden -mt-2 mb-1"></div>
+      <div class="flex justify-between items-center border-b border-slate-200 pb-3">
+        <h3 class="font-extrabold text-slate-950 text-base">Thêm phương tiện mới</h3>
+        <button onclick="closeAddVehicleModal()" class="w-8 h-8 rounded-full bg-slate-100 border border-slate-300 text-slate-700 hover:bg-slate-200 flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
 
-      <!-- Chọn ảnh xe khi tạo mới -->
       <div>
-        <label class="block text-xs font-bold text-slate-700 mb-1">Ảnh xe (Chụp hoặc chọn ảnh)</label>
-        <input type="file" id="newVehPhotoInput" accept="image/*" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-xs text-slate-600">
-      </div>
-      
-      <div>
-        <label class="block text-xs font-bold text-slate-700 mb-1">Tên xe / Dòng xe</label>
-        <input type="text" id="newVehName" placeholder="VD: Fadil, Evo Grand..." class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs text-slate-900 font-medium focus:bg-white focus:border-blue-500 focus:outline-none">
+        <label class="block text-xs font-bold text-slate-700 mb-1">Ảnh phương tiện (tùy chọn)</label>
+        <input type="file" id="newVehPhotoInput" accept="image/*" class="w-full text-xs text-slate-700 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-600 file:text-white hover:file:bg-blue-700">
       </div>
 
-      <div>
-        <label class="block text-xs font-bold text-slate-700 mb-1">Biển kiểm soát</label>
-        <input type="text" id="newVehPlate" placeholder="VD: 15A-123.45" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs text-slate-900 uppercase mono-font font-bold focus:bg-white focus:border-blue-500 focus:outline-none">
-      </div>
-
-      <div class="grid grid-cols-2 gap-2.5">
+      <div class="grid grid-cols-2 gap-3">
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Phân loại</label>
-          <select id="newVehType" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs text-slate-900 font-semibold focus:outline-none">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Tên xe</label>
+          <input type="text" id="newVehName" placeholder="VD: Fadil, NMAX, Evo" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-semibold text-slate-900 focus:bg-white focus:border-blue-600 focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Biển số</label>
+          <input type="text" id="newVehPlate" placeholder="15A-123.45" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-mono font-bold uppercase text-slate-900 focus:bg-white focus:border-blue-600 focus:outline-none">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Loại xe</label>
+          <select id="newVehType" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-900 focus:outline-none">
             <option value="CAR">Ô tô</option>
             <option value="MOTORBIKE">Xe máy</option>
           </select>
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Động cơ</label>
-          <select id="newVehFuel" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs text-slate-900 font-semibold focus:outline-none">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nhiên liệu</label>
+          <select id="newVehFuel" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-900 focus:outline-none">
             <option value="GAS">Xăng / Dầu</option>
             <option value="EV">Điện (EV)</option>
           </select>
@@ -317,40 +389,38 @@
       </div>
 
       <div>
-        <label class="block text-xs font-bold text-slate-700 mb-1">Số ODO hiện tại (km)</label>
-        <input type="number" id="newVehOdo" placeholder="VD: 15000" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs text-slate-900 mono-font font-bold focus:bg-white focus:border-blue-500 focus:outline-none">
+        <label class="block text-xs font-bold text-slate-700 mb-1">Số ODO ban đầu (km)</label>
+        <input type="number" id="newVehOdo" inputmode="numeric" placeholder="0" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-mono font-bold text-slate-900 focus:bg-white focus:border-blue-600 focus:outline-none">
       </div>
 
-      <div class="pt-2 flex gap-2.5">
-        <button onclick="closeAddVehicleModal()" class="w-1/2 bg-slate-100 hover:bg-slate-200 text-slate-700 py-3 rounded-xl text-xs font-bold transition">Hủy</button>
-        <button id="submitNewVehBtn" onclick="submitNewVehicle()" class="w-1/2 btn-gradient text-white py-3 rounded-xl text-xs font-bold shadow-md shadow-blue-500/20 transition">Tạo Xe</button>
+      <div class="pt-1 flex gap-2.5">
+        <button onclick="closeAddVehicleModal()" class="w-1/3 h-11 rounded-xl bg-slate-100 border border-slate-300 text-slate-800 text-xs font-bold">Hủy</button>
+        <button id="submitNewVehBtn" onclick="submitNewVehicle()" class="w-2/3 h-11 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-md shadow-blue-600/20">Lưu vào Garage</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: CHỈNH SỬA CHI PHÍ -->
-  <div id="editExpenseModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-white w-full max-w-sm rounded-3xl p-6 border border-slate-200 shadow-2xl space-y-3.5">
-      <div class="flex justify-between items-center border-b border-slate-100 pb-3">
-        <h3 class="font-extrabold text-slate-900 text-base flex items-center gap-2">
-          <i class="fa-solid fa-pen-to-square text-blue-600"></i> Chỉnh Sửa Chi Phí
-        </h3>
-        <button onclick="closeEditModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center transition">
-          <i class="fa-solid fa-xmark text-sm"></i>
+  <!-- BOTTOM SHEET: CHỈNH SỬA CHI PHÍ -->
+  <div id="editExpenseModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center hidden">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl space-y-4 sheet-animate border border-slate-200">
+      <div class="w-10 h-1.5 bg-slate-300 rounded-full mx-auto sm:hidden -mt-2 mb-1"></div>
+      <div class="flex justify-between items-center border-b border-slate-200 pb-3">
+        <h3 class="font-extrabold text-slate-950 text-base">Chỉnh sửa giao dịch</h3>
+        <button onclick="closeEditModal()" class="w-8 h-8 rounded-full bg-slate-100 border border-slate-300 text-slate-700 hover:bg-slate-200 flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
 
       <input type="hidden" id="editRowId">
 
-      <div>
-        <label class="block text-xs font-bold text-slate-700 mb-1">Ngày chi tiêu</label>
-        <input type="date" id="editDate" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs text-slate-900 font-semibold focus:outline-none">
-      </div>
-
-      <div class="grid grid-cols-2 gap-2.5">
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Ngày chi</label>
+          <input type="date" id="editDate" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-900 focus:outline-none">
+        </div>
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Hạng mục</label>
-          <select id="editCategory" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs text-slate-900 font-semibold focus:outline-none">
+          <select id="editCategory" onchange="toggleEditUnitPrice()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-900 focus:outline-none">
             <option value="Xăng">Xăng</option>
             <option value="Điện">Điện</option>
             <option value="Bảo dưỡng">Bảo dưỡng</option>
@@ -360,46 +430,181 @@
             <option value="Khác">Khác</option>
           </select>
         </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Số tiền (VNĐ)</label>
-          <input type="number" id="editAmount" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs mono-font font-bold text-slate-900 focus:outline-none">
+          <input type="number" id="editAmount" inputmode="numeric" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-mono font-bold text-slate-900 focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">ODO lúc đó (km)</label>
+          <input type="number" id="editOdo" inputmode="numeric" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-mono font-bold text-slate-900 focus:outline-none">
         </div>
       </div>
 
-      <div>
-        <label class="block text-xs font-bold text-slate-700 mb-1">Số ODO lúc đó (km)</label>
-        <input type="number" id="editOdo" placeholder="Không bắt buộc" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs mono-font text-slate-900 focus:outline-none">
+      <div id="editUnitPriceWrap" class="hidden">
+        <label class="block text-xs font-bold text-amber-800 mb-1">Đơn giá xăng (đ/lít)</label>
+        <input type="number" id="editUnitPrice" inputmode="numeric" placeholder="VD: 20500" class="w-full bg-amber-50 border border-amber-300 rounded-xl px-3 py-2.5 text-xs font-mono font-bold text-slate-900 focus:outline-none">
       </div>
 
       <div>
         <label class="block text-xs font-bold text-slate-700 mb-1">Ghi chú</label>
-        <input type="text" id="editNote" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs text-slate-900 focus:outline-none">
+        <input type="text" id="editNote" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-medium text-slate-900 focus:outline-none">
       </div>
 
-      <div class="pt-2 flex gap-2.5">
-        <button onclick="closeEditModal()" class="w-1/2 bg-slate-100 hover:bg-slate-200 text-slate-700 py-3 rounded-xl text-xs font-bold transition">Hủy</button>
-        <button id="saveEditBtn" onclick="submitEditExpense()" class="w-1/2 btn-gradient text-white py-3 rounded-xl text-xs font-bold shadow-md shadow-blue-500/20 transition">Lưu Thay Đổi</button>
+      <div class="pt-1 flex gap-2.5">
+        <button onclick="closeEditModal()" class="w-1/3 h-11 rounded-xl bg-slate-100 border border-slate-300 text-slate-800 text-xs font-bold">Hủy</button>
+        <button id="saveEditBtn" onclick="submitEditExpense()" class="w-2/3 h-11 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-md shadow-blue-600/20">Cập nhật</button>
       </div>
     </div>
   </div>
 
-  <!-- SCRIPT LOGIC -->
+  <!-- MODAL XÁC NHẬN XÓA -->
+  <div id="confirmDeleteModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white w-full max-w-xs rounded-2xl p-5 shadow-2xl space-y-4 text-center border border-slate-200">
+      <div class="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto">
+        <i data-lucide="trash-2" class="w-5 h-5"></i>
+      </div>
+      <div>
+        <h4 class="text-sm font-extrabold text-slate-950">Xóa khoản chi này?</h4>
+        <p class="text-xs text-slate-600 mt-1">Dữ liệu sẽ bị xóa khỏi Google Sheets và không thể hoàn tác.</p>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="closeDeleteConfirm()" class="w-1/2 h-10 rounded-xl bg-slate-100 border border-slate-300 text-slate-800 text-xs font-bold">Giữ lại</button>
+        <button id="confirmDeleteBtn" class="w-1/2 h-10 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold">Xóa ngay</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbw7B0be9N10BgcfAtTX6E-13cZB9JiP6RDC77ZoIqasPEEfpee-4bpc-sPBxuquJTEd/exec";
 
-    // ẢNH MẪU DỰ PHÒNG KHI XE CHƯA TẢI ẢNH LÊN
-    const DEFAULT_CAR_FADIL = "https://images2.thanhnien.vn/528068263637045248/2023/8/16/vinfast-fadil-16921609117621183210330.jpeg";
-    const DEFAULT_BIKE_EVO = "https://bizweb.dktcdn.net/thumb/grande/100/557/616/products/evo-grand-xanh-olive-2.png?v=1754383189940";
-
     let vehiclesList = [];
     let expensesList = [];
+    let pendingDeleteRowId = null;
+    let selectedMaintenanceItems = [];
+
+    // DANH MỤC HẠNG MỤC BẢO DƯỠNG CHI TIẾT THEO TỪNG DÒNG XE
+    const MAINTENANCE_PRESETS = {
+      CAR: [
+        "Thay dầu máy",
+        "Thay lọc nhớt",
+        "Lọc gió động cơ",
+        "Lọc gió điều hòa",
+        "Đảo lốp / Cân bằng động",
+        "Thay má phanh",
+        "Dầu phanh",
+        "Nước làm mát",
+        "Dầu hộp số",
+        "Bugi",
+        "Ắc quy",
+        "Gạt mưa"
+      ],
+      MOTORBIKE_GAS: [
+        "Thay nhớt máy",
+        "Thay dầu láp",
+        "Lọc gió",
+        "Bugi",
+        "Dây curoa / Bi nồi",
+        "Má phanh trước/sau",
+        "Dầu phanh",
+        "Nước làm mát",
+        "Thay lốp",
+        "Ắc quy",
+        "Vệ sinh kim phun / Họng ga"
+      ],
+      MOTORBIKE_EV: [
+        "Thay má phanh",
+        "Thay dầu phanh",
+        "Thay lốp",
+        "Bảo dưỡng cổ phốt",
+        "Giảm xóc",
+        "Kiểm tra hệ thống điện / Pin",
+        "Thay bi bánh xe"
+      ]
+    };
+
+    const SVG_HATCHBACK_BLUE = `
+      <svg viewBox="0 0 320 130" class="w-56 h-26 drop-shadow-lg" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="160" cy="112" rx="125" ry="7" fill="#000000" fill-opacity="0.45"/>
+        <path d="M44 82C44 74 49 67 58 64L96 52L134 30C143 25 154 23 165 23H222C236 23 248 30 256 42L272 65C280 68 285 74 285 83V94C285 98 281 101 277 101H262C262 87 251 76 237 76C223 76 212 87 212 101H112C112 87 101 76 87 76C73 76 62 87 62 101H49C46 101 44 98 44 95V82Z" fill="url(#fadilBlue)"/>
+        <path d="M106 53L138 33C144 29 152 28 160 28H218C228 28 237 33 243 42L254 57H106V53Z" fill="#090D16" fill-opacity="0.88"/>
+        <path d="M174 28H181V57H174V28Z" fill="#3B82F6"/>
+        <circle cx="87" cy="101" r="19" fill="#0F172A" stroke="#475569" stroke-width="2"/>
+        <circle cx="87" cy="101" r="10" fill="#E2E8F0"/>
+        <circle cx="87" cy="101" r="4" fill="#334155"/>
+        <circle cx="237" cy="101" r="19" fill="#0F172A" stroke="#475569" stroke-width="2"/>
+        <circle cx="237" cy="101" r="10" fill="#E2E8F0"/>
+        <circle cx="237" cy="101" r="4" fill="#334155"/>
+        <path d="M48 72H60L56 79H46L48 72Z" fill="#FEF08A"/>
+        <defs>
+          <linearGradient id="fadilBlue" x1="44" y1="23" x2="285" y2="101" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#3B82F6"/>
+            <stop offset="1" stop-color="#1D4ED8"/>
+          </linearGradient>
+        </defs>
+      </svg>`;
+
+    const SVG_SCOOTER_OLIVE = `
+      <svg viewBox="0 0 280 140" class="w-48 h-26 drop-shadow-lg" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="140" cy="122" rx="95" ry="6" fill="#000000" fill-opacity="0.45"/>
+        <path d="M98 42H122L132 76H168L188 60H218C225 60 230 66 228 73L216 98H172L152 104H106L88 86L98 42Z" fill="url(#evoOlive)"/>
+        <path d="M156 54H208C213 54 217 57 218 61H152L156 54Z" fill="#0F172A"/>
+        <path d="M102 28H126L121 42H98L102 28Z" fill="#475569"/>
+        <circle cx="84" cy="104" r="20" fill="#0F172A" stroke="#475569" stroke-width="2"/>
+        <circle cx="84" cy="104" r="10" fill="#E2E8F0"/>
+        <circle cx="198" cy="104" r="20" fill="#0F172A" stroke="#475569" stroke-width="2"/>
+        <circle cx="198" cy="104" r="10" fill="#E2E8F0"/>
+        <path d="M84 104L106 58" stroke="#94A3B8" stroke-width="5" stroke-linecap="round"/>
+        <defs>
+          <linearGradient id="evoOlive" x1="88" y1="42" x2="228" y2="104" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#84A968"/>
+            <stop offset="1" stop-color="#53723E"/>
+          </linearGradient>
+        </defs>
+      </svg>`;
+
+    const CATEGORY_STYLES = {
+      "Xăng":      { icon: "fuel",           active: "bg-amber-600 text-white border-amber-600 shadow-sm shadow-amber-600/25",   idle: "bg-amber-50/70 hover:bg-amber-100/80 text-amber-900 border-amber-200",   badge: "bg-amber-100 text-amber-800 border-amber-200",   bar: "bg-amber-500" },
+      "Điện":      { icon: "zap",            active: "bg-emerald-600 text-white border-emerald-600 shadow-sm shadow-emerald-600/25", idle: "bg-emerald-50/70 hover:bg-emerald-100/80 text-emerald-900 border-emerald-200", badge: "bg-emerald-100 text-emerald-800 border-emerald-200", bar: "bg-emerald-500" },
+      "Bảo dưỡng": { icon: "wrench",         active: "bg-blue-600 text-white border-blue-600 shadow-sm shadow-blue-600/25",     idle: "bg-blue-50/70 hover:bg-blue-100/80 text-blue-900 border-blue-200",     badge: "bg-blue-100 text-blue-800 border-blue-200",     bar: "bg-blue-600" },
+      "Rửa xe":    { icon: "droplets",       active: "bg-cyan-600 text-white border-cyan-600 shadow-sm shadow-cyan-600/25",     idle: "bg-cyan-50/70 hover:bg-cyan-100/80 text-cyan-900 border-cyan-200",     badge: "bg-cyan-100 text-cyan-800 border-cyan-200",     bar: "bg-cyan-500" },
+      "Gửi xe":    { icon: "parking-circle", active: "bg-indigo-600 text-white border-indigo-600 shadow-sm shadow-indigo-600/25", idle: "bg-indigo-50/70 hover:bg-indigo-100/80 text-indigo-900 border-indigo-200", badge: "bg-indigo-100 text-indigo-800 border-indigo-200", bar: "bg-indigo-500" },
+      "Cầu đường": { icon: "milestone",      active: "bg-violet-600 text-white border-violet-600 shadow-sm shadow-violet-600/25", idle: "bg-violet-50/70 hover:bg-violet-100/80 text-violet-900 border-violet-200", badge: "bg-violet-100 text-violet-800 border-violet-200", bar: "bg-violet-500" },
+      "Khác":      { icon: "receipt",        active: "bg-slate-800 text-white border-slate-800 shadow-sm shadow-slate-800/25",   idle: "bg-slate-100 hover:bg-slate-200/80 text-slate-800 border-slate-300",   badge: "bg-slate-200 text-slate-800 border-slate-300",   bar: "bg-slate-600" }
+    };
+
+    function showToast(message, type = "success") {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      const styles = {
+        success: "bg-slate-950 text-white border-slate-800",
+        error: "bg-red-600 text-white border-red-500",
+        info: "bg-blue-600 text-white border-blue-500"
+      };
+      const icons = {
+        success: "check-circle-2",
+        error: "alert-circle",
+        info: "info"
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl border text-xs font-bold flex items-center gap-2.5 transition-all duration-300 transform translate-y-0 ${styles[type] || styles.success}`;
+      toast.innerHTML = `<i data-lucide="${icons[type]}" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      lucide.createIcons({ nodes: [toast] });
+
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(-8px)";
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
 
     async function callBackend(action, payload = {}) {
       if (action === "getInitialData") {
         const url = `${API_URL}?action=getInitialData&t=${Date.now()}`;
         const res = await fetch(url, { method: "GET" });
-        const text = await res.text();
-        return parseResponse(text);
+        return parseResponse(await res.text());
       }
 
       const formData = new URLSearchParams();
@@ -411,9 +616,7 @@
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body: formData
       });
-
-      const text = await res.text();
-      return parseResponse(text);
+      return parseResponse(await res.text());
     }
 
     function parseResponse(text) {
@@ -421,14 +624,19 @@
         return JSON.parse(text);
       } catch (e) {
         if (text.includes("<!DOCTYPE") || text.includes("<html")) {
-          throw new Error("Apps Script yêu cầu đăng nhập. Hãy tạo New Version và đặt quyền Anyone.");
+          throw new Error("Apps Script chưa mở quyền Anyone hoặc chưa tạo New Version.");
         }
-        throw new Error("Lỗi: " + text.substring(0, 100));
+        throw new Error("Phản hồi máy chủ không hợp lệ.");
       }
     }
 
     window.onload = function() {
+      lucide.createIcons();
       document.getElementById("expenseDateInput").value = new Date().toISOString().substring(0, 10);
+      const savedPrice = localStorage.getItem("last_fuel_unit_price");
+      if (savedPrice) {
+        document.getElementById("unitPriceInput").value = savedPrice;
+      }
       loadData();
     };
 
@@ -437,18 +645,21 @@
       document.getElementById('tabRecordSection').classList.toggle('hidden', !isRecord);
       document.getElementById('tabDashboardSection').classList.toggle('hidden', isRecord);
 
-      document.getElementById('navRecordBtn').className = isRecord 
-        ? "flex flex-col items-center gap-1 py-1 text-blue-600 font-bold transition"
-        : "flex flex-col items-center gap-1 py-1 text-slate-400 font-semibold hover:text-slate-600 transition";
+      document.getElementById('navRecordBtn').className = isRecord
+        ? "flex flex-col items-center justify-center gap-0.5 text-blue-600 font-bold transition"
+        : "flex flex-col items-center justify-center gap-0.5 text-slate-500 font-semibold hover:text-slate-900 transition";
 
-      document.getElementById('navDashboardBtn').className = !isRecord 
-        ? "flex flex-col items-center gap-1 py-1 text-blue-600 font-bold transition"
-        : "flex flex-col items-center gap-1 py-1 text-slate-400 font-semibold hover:text-slate-600 transition";
+      document.getElementById('navDashboardBtn').className = !isRecord
+        ? "flex flex-col items-center justify-center gap-0.5 text-blue-600 font-bold transition"
+        : "flex flex-col items-center justify-center gap-0.5 text-slate-500 font-semibold hover:text-slate-900 transition";
 
       if (!isRecord) renderDashboard();
     }
 
-    async function loadData() {
+    async function loadData(manual = false) {
+      const refreshIcon = document.querySelector("#refreshBtn i");
+      if (refreshIcon) refreshIcon.classList.add("animate-spin");
+
       try {
         const res = await callBackend("getInitialData");
         if (res.success) {
@@ -458,140 +669,267 @@
           renderAlerts(res.alerts);
           populateFilterVehicles();
           renderDashboard();
+          if (manual) showToast("Đã đồng bộ dữ liệu mới nhất");
         } else {
-          alert("Lỗi dữ liệu: " + res.error);
+          showToast(res.error, "error");
         }
       } catch (err) {
-        alert("Lỗi kết nối máy chủ: " + err.message);
+        showToast(err.message, "error");
+      } finally {
+        if (refreshIcon) refreshIcon.classList.remove("animate-spin");
       }
     }
 
     function renderVehicles(vehicles) {
       const select = document.getElementById("vehicleSelect");
+      const pillsContainer = document.getElementById("vehiclePills");
       const currentSelected = select.value;
+
       select.innerHTML = "";
+      pillsContainer.innerHTML = "";
+
       if (vehicles.length === 0) {
-        select.innerHTML = '<option value="">Chưa có xe. Bấm "+ Thêm xe" ở góc trên!</option>';
+        document.getElementById("heroVehicleName").textContent = "Chưa có phương tiện";
+        document.getElementById("heroVehiclePlate").textContent = "THÊM XE ĐỂ BẮT ĐẦU";
         document.getElementById("currentOdoDisplay").textContent = "0";
-        document.getElementById("vehicleTypeBadge").textContent = "Trống";
-        document.getElementById("vehicleImage").src = DEFAULT_CAR_FADIL;
+        document.getElementById("vehicleSvgFallback").innerHTML = SVG_HATCHBACK_BLUE;
+        document.getElementById("vehicleSvgFallback").classList.remove("hidden");
+        document.getElementById("vehicleImage").classList.add("hidden");
+        renderCategoryGrid(false);
         return;
       }
+
       vehicles.forEach(v => {
         const opt = document.createElement("option");
         opt.value = v.id;
-        opt.textContent = `${v.name} [${v.plate}]`;
+        opt.textContent = v.name;
         select.appendChild(opt);
       });
 
       if (currentSelected && vehicles.some(x => x.id === currentSelected)) {
         select.value = currentSelected;
       }
+
+      const activeId = select.value;
+      vehicles.forEach(v => {
+        const isActive = v.id === activeId;
+        const pill = document.createElement("button");
+        pill.type = "button";
+        pill.onclick = () => {
+          select.value = v.id;
+          renderVehicles(vehiclesList);
+        };
+        pill.className = isActive
+          ? "shrink-0 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold flex items-center gap-1.5 shadow-md transition"
+          : "shrink-0 px-4 py-2 rounded-xl bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 text-xs font-semibold flex items-center gap-1.5 transition";
+        pill.innerHTML = `<i data-lucide="${v.fuel === 'EV' ? 'zap' : 'car'}" class="w-3.5 h-3.5 ${isActive ? (v.fuel === 'EV' ? 'text-emerald-400' : 'text-blue-400') : 'text-slate-500'}"></i><span>${v.name}</span>`;
+        pillsContainer.appendChild(pill);
+      });
+
+      lucide.createIcons({ nodes: [pillsContainer] });
       onVehicleChange();
     }
 
     function onVehicleChange() {
       const vId = document.getElementById("vehicleSelect").value;
       const v = vehiclesList.find(x => x.id === vId);
-      const catSelect = document.getElementById("categorySelect");
-      const imgElem = document.getElementById("vehicleImage");
-
       if (!v) return;
 
-      document.getElementById("currentOdoDisplay").textContent = v.odo.toLocaleString();
+      document.getElementById("heroVehicleName").textContent = v.name;
+      document.getElementById("heroVehiclePlate").textContent = v.plate;
+      document.getElementById("currentOdoDisplay").textContent = v.odo.toLocaleString("vi-VN");
       document.getElementById("odoInput").value = v.odo;
-      
-      const isEv = v.fuel === 'EV';
-      const vNameLower = (v.name + " " + (v.plate || "")).toLowerCase();
 
-      // NẾU CÓ ẢNH RIÊNG THÌ DÙNG ẢNH RIÊNG, KHÔNG THÌ LẤY ẢNH MẪU DỰ PHÒNG
+      const isEv = v.fuel === 'EV';
+      const imgElem = document.getElementById("vehicleImage");
+      const svgFallback = document.getElementById("vehicleSvgFallback");
+      const heroGlow = document.getElementById("heroGlow");
+
+      heroGlow.className = isEv
+        ? "absolute w-48 h-24 rounded-full bg-emerald-500/25 blur-2xl pointer-events-none"
+        : "absolute w-48 h-24 rounded-full bg-blue-500/25 blur-2xl pointer-events-none";
+
       if (v.imageUrl) {
         imgElem.src = v.imageUrl;
-      } else if (isEv || vNameLower.includes("evo") || vNameLower.includes("điện")) {
-        imgElem.src = DEFAULT_BIKE_EVO;
+        imgElem.classList.remove("hidden");
+        svgFallback.classList.add("hidden");
       } else {
-        imgElem.src = DEFAULT_CAR_FADIL;
+        imgElem.classList.add("hidden");
+        svgFallback.classList.remove("hidden");
+        svgFallback.innerHTML = (isEv || v.type === "MOTORBIKE") ? SVG_SCOOTER_OLIVE : SVG_HATCHBACK_BLUE;
       }
 
-      document.getElementById("vehicleTypeBadge").innerHTML = isEv 
-        ? `<i class="fa-solid fa-bolt text-emerald-600 mr-1"></i> Xe Điện` 
-        : `<i class="fa-solid fa-gas-pump text-amber-600 mr-1"></i> Xe Xăng`;
-      
-      document.getElementById("fuelModeValue").innerHTML = isEv
-        ? `<i class="fa-solid fa-bolt"></i> Xe Điện`
-        : `<i class="fa-solid fa-gas-pump"></i> Xe Xăng`;
-      document.getElementById("fuelModeValue").className = isEv 
-        ? "text-xs font-bold text-emerald-600 flex items-center gap-1.5 mt-1" 
-        : "text-xs font-bold text-amber-600 flex items-center gap-1.5 mt-1";
+      const badge = document.getElementById("vehicleTypeBadge");
+      badge.innerHTML = isEv
+        ? `<span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span><span>Xe điện</span>`
+        : `<span class="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]"></span><span>Xe xăng</span>`;
 
-      if (isEv) {
-        catSelect.innerHTML = `
-          <option value="Điện" selected>⚡ Điện</option>
-          <option value="Bảo dưỡng">🛠️ Bảo dưỡng</option>
-          <option value="Rửa xe">🚿 Rửa xe</option>
-          <option value="Gửi xe">🅿️ Gửi xe</option>
-          <option value="Cầu đường">🛣️ Cầu đường</option>
-          <option value="Khác">📦 Khác</option>
-        `;
+      selectedMaintenanceItems = [];
+      renderCategoryGrid(isEv);
+      renderMaintenanceChecklist(v);
+    }
+
+    function renderCategoryGrid(isEv) {
+      const grid = document.getElementById("categoryGrid");
+      const hiddenInput = document.getElementById("categorySelect");
+      const energyCat = isEv ? "Điện" : "Xăng";
+
+      const categories = [energyCat, "Bảo dưỡng", "Rửa xe", "Gửi xe", "Cầu đường", "Khác"];
+
+      hiddenInput.value = energyCat;
+      grid.innerHTML = "";
+
+      categories.forEach((catId, idx) => {
+        const isSelected = idx === 0;
+        const style = CATEGORY_STYLES[catId] || CATEGORY_STYLES["Khác"];
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.cat = catId;
+        btn.onclick = () => selectCategoryPill(catId);
+        btn.className = `cat-pill py-2.5 px-2 rounded-xl border font-bold text-xs flex flex-col items-center justify-center gap-1 transition active:scale-95 ${isSelected ? style.active : style.idle}`;
+        btn.innerHTML = `<i data-lucide="${style.icon}" class="w-4 h-4"></i><span>${catId}</span>`;
+        grid.appendChild(btn);
+      });
+
+      lucide.createIcons({ nodes: [grid] });
+      toggleCategorySubSections(energyCat);
+    }
+
+    function selectCategoryPill(catId) {
+      document.getElementById("categorySelect").value = catId;
+      document.querySelectorAll(".cat-pill").forEach(btn => {
+        const c = btn.dataset.cat;
+        const style = CATEGORY_STYLES[c] || CATEGORY_STYLES["Khác"];
+        const active = c === catId;
+        btn.className = `cat-pill py-2.5 px-2 rounded-xl border font-bold text-xs flex flex-col items-center justify-center gap-1 transition active:scale-95 ${active ? style.active : style.idle}`;
+      });
+      toggleCategorySubSections(catId);
+    }
+
+    function toggleCategorySubSections(catId) {
+      const fuelBox = document.getElementById("fuelPriceSection");
+      const maintBox = document.getElementById("maintenanceChecklistSection");
+
+      if (catId === "Xăng") {
+        fuelBox.classList.remove("hidden");
+        updateFuelPreview();
       } else {
-        catSelect.innerHTML = `
-          <option value="Xăng" selected>⛽ Xăng</option>
-          <option value="Bảo dưỡng">🛠️ Bảo dưỡng</option>
-          <option value="Rửa xe">🚿 Rửa xe</option>
-          <option value="Gửi xe">🅿️ Gửi xe</option>
-          <option value="Cầu đường">🛣️ Cầu đường</option>
-          <option value="Khác">📦 Khác</option>
-        `;
+        fuelBox.classList.add("hidden");
+      }
+
+      if (catId === "Bảo dưỡng") {
+        maintBox.classList.remove("hidden");
+        const vId = document.getElementById("vehicleSelect").value;
+        const v = vehiclesList.find(x => x.id === vId);
+        renderMaintenanceChecklist(v);
+      } else {
+        maintBox.classList.add("hidden");
       }
     }
 
-    // TẢI ẢNH XE LÊN GOOGLE DRIVE KHI NGƯỜI DÙNG BẤM VÀO ẢNH
+    // HIỂN THỊ DANH SÁCH HẠNG MỤC BẢO DƯỠNG THEO LOẠI XE
+    function renderMaintenanceChecklist(vehicle) {
+      const grid = document.getElementById("maintenanceItemsGrid");
+      if (!grid) return;
+
+      let presetKey = "MOTORBIKE_GAS";
+      if (vehicle) {
+        if (vehicle.type === "CAR") presetKey = "CAR";
+        else if (vehicle.fuel === "EV") presetKey = "MOTORBIKE_EV";
+      }
+
+      const items = MAINTENANCE_PRESETS[presetKey] || MAINTENANCE_PRESETS.MOTORBIKE_GAS;
+      grid.innerHTML = "";
+
+      items.forEach(itemName => {
+        const isPicked = selectedMaintenanceItems.includes(itemName);
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.onclick = () => toggleMaintenanceItem(itemName, vehicle);
+        chip.className = isPicked
+          ? "px-2.5 py-1.5 rounded-lg bg-blue-600 text-white border border-blue-600 text-[11px] font-bold flex items-center gap-1 shadow-xs transition active:scale-95"
+          : "px-2.5 py-1.5 rounded-lg bg-white hover:bg-blue-100/70 text-slate-800 border border-blue-200 text-[11px] font-semibold transition active:scale-95";
+        chip.innerHTML = isPicked
+          ? `<i data-lucide="check" class="w-3 h-3 stroke-[3]"></i><span>${itemName}</span>`
+          : `<span>${itemName}</span>`;
+        grid.appendChild(chip);
+      });
+
+      lucide.createIcons({ nodes: [grid] });
+    }
+
+    function toggleMaintenanceItem(itemName, vehicle) {
+      const idx = selectedMaintenanceItems.indexOf(itemName);
+      if (idx === -1) {
+        selectedMaintenanceItems.push(itemName);
+      } else {
+        selectedMaintenanceItems.splice(idx, 1);
+      }
+      renderMaintenanceChecklist(vehicle);
+      syncMaintenanceToNote();
+    }
+
+    function clearMaintenanceSelection() {
+      selectedMaintenanceItems = [];
+      const vId = document.getElementById("vehicleSelect").value;
+      const v = vehiclesList.find(x => x.id === vId);
+      renderMaintenanceChecklist(v);
+      document.getElementById("noteInput").value = "";
+    }
+
+    function syncMaintenanceToNote() {
+      const noteInput = document.getElementById("noteInput");
+      if (selectedMaintenanceItems.length > 0) {
+        noteInput.value = selectedMaintenanceItems.join(", ");
+      } else {
+        noteInput.value = "";
+      }
+    }
+
+    function updateFuelPreview() {
+      const amount = Number(document.getElementById("amountInput").value) || 0;
+      const unitPrice = Number(document.getElementById("unitPriceInput").value) || 0;
+      const badge = document.getElementById("calculatedLitersBadge");
+      if (amount > 0 && unitPrice > 0) {
+        const liters = (amount / unitPrice).toFixed(2);
+        badge.textContent = `~ ${liters} lít`;
+      } else {
+        badge.textContent = "0.00 lít";
+      }
+    }
+
+    function setQuickAmount(val) {
+      document.getElementById("amountInput").value = val;
+      updateFuelPreview();
+    }
+
     function handleVehiclePhotoUpload(input) {
       if (!input.files || input.files.length === 0) return;
       const vId = document.getElementById("vehicleSelect").value;
-      if (!vId) return alert("Vui lòng chọn xe trước!");
+      if (!vId) return showToast("Vui lòng chọn xe trước", "error");
 
       const file = input.files[0];
       const imgElem = document.getElementById("vehicleImage");
-      imgElem.src = URL.createObjectURL(file); // Hiển thị tạm preview
+      imgElem.src = URL.createObjectURL(file);
+      imgElem.classList.remove("hidden");
+      document.getElementById("vehicleSvgFallback").classList.add("hidden");
+      showToast("Đang tải ảnh xe lên...", "info");
 
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const img = new Image();
-        img.onload = async function() {
-          const canvas = document.createElement("canvas");
-          const MAX_WIDTH = 1000;
-          let width = img.width;
-          let height = img.height;
-          if (width > MAX_WIDTH) {
-            height *= MAX_WIDTH / width;
-            width = MAX_WIDTH;
+      readFileAsCompressedBase64(file).then(async (base64Data) => {
+        try {
+          const res = await callBackend("uploadVehicleImage", { vehicleId: vId, base64Data });
+          if (res.success && res.imageUrl) {
+            const targetVeh = vehiclesList.find(x => x.id === vId);
+            if (targetVeh) targetVeh.imageUrl = res.imageUrl;
+            imgElem.src = res.imageUrl;
+            showToast("Đã cập nhật ảnh xe");
+          } else {
+            showToast("Lỗi tải ảnh: " + res.error, "error");
           }
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, width, height);
-
-          const base64Data = canvas.toDataURL("image/jpeg", 0.75).split(",")[1];
-
-          try {
-            const res = await callBackend("uploadVehicleImage", { vehicleId: vId, base64Data: base64Data });
-            if (res.success && res.imageUrl) {
-              alert("Đã cập nhật ảnh xe thành công!");
-              // Cập nhật lại danh sách bộ nhớ cục bộ
-              const targetVeh = vehiclesList.find(x => x.id === vId);
-              if (targetVeh) targetVeh.imageUrl = res.imageUrl;
-              imgElem.src = res.imageUrl;
-            } else {
-              alert("Lỗi tải ảnh: " + res.error);
-            }
-          } catch (err) {
-            alert("Lỗi tải ảnh: " + err.message);
-          }
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
+        } catch (err) {
+          showToast(err.message, "error");
+        }
+      });
     }
 
     function renderAlerts(alerts) {
@@ -604,24 +942,22 @@
       container.innerHTML = "";
       alerts.forEach(a => {
         const isDanger = a.type === 'danger';
-        const bg = isDanger ? 'bg-red-50 border-red-200 text-red-700' : 'bg-amber-50 border-amber-200 text-amber-800';
-        const icon = isDanger ? 'fa-triangle-exclamation text-red-600' : 'fa-bell text-amber-600';
         container.innerHTML += `
-          <div class="p-3 rounded-2xl border text-xs flex items-center gap-2.5 ${bg}">
-            <i class="fa-solid ${icon} shrink-0 text-sm"></i>
-            <span class="font-medium">${a.text}</span>
-          </div>
-        `;
+          <div class="p-3 rounded-xl border text-xs font-bold flex items-center gap-2.5 shadow-xs ${isDanger ? 'bg-red-50 border-red-300 text-red-800' : 'bg-amber-50 border-amber-300 text-amber-900'}">
+            <i data-lucide="${isDanger ? 'alert-triangle' : 'bell-ring'}" class="w-4 h-4 shrink-0 ${isDanger ? 'text-red-600' : 'text-amber-600'}"></i>
+            <span>${a.text}</span>
+          </div>`;
       });
+      lucide.createIcons({ nodes: [container] });
     }
 
     function populateFilterVehicles() {
       const filterVeh = document.getElementById("filterVehicle");
-      filterVeh.innerHTML = `<option value="ALL">Toàn bộ xe</option>`;
+      filterVeh.innerHTML = `<option value="ALL">Tất cả xe</option>`;
       vehiclesList.forEach(v => {
         const opt = document.createElement("option");
         opt.value = v.id;
-        opt.textContent = `${v.name} (${v.plate})`;
+        opt.textContent = v.name;
         filterVeh.appendChild(opt);
       });
     }
@@ -633,10 +969,63 @@
       renderDashboard();
     }
 
+    function computeFuelMetrics() {
+      const efficiencyByRowId = {};
+      const vehicleSummary = [];
+
+      vehiclesList.forEach(v => {
+        if (v.fuel === "EV") return;
+        const fuelRecords = expensesList
+          .filter(e => e.vehicleId === v.id && e.category === "Xăng" && e.odo && e.odo > 0)
+          .sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp) || a.odo - b.odo);
+
+        let totalDeltaKm = 0;
+        let totalLitersUsed = 0;
+
+        for (let i = 1; i < fuelRecords.length; i++) {
+          const prev = fuelRecords[i - 1];
+          const curr = fuelRecords[i];
+          const deltaKm = curr.odo - prev.odo;
+          const liters = curr.liters || (curr.unitPrice && curr.amount ? curr.amount / curr.unitPrice : 0);
+
+          if (deltaKm > 0 && liters > 0) {
+            totalDeltaKm += deltaKm;
+            totalLitersUsed += liters;
+
+            if (v.type === "MOTORBIKE") {
+              const kmPerLiter = (deltaKm / liters).toFixed(1);
+              efficiencyByRowId[curr.rowId] = `${kmPerLiter} km/lít`;
+            } else {
+              const literPer100Km = ((liters / deltaKm) * 100).toFixed(2);
+              efficiencyByRowId[curr.rowId] = `${literPer100Km} L/100km`;
+            }
+          }
+        }
+
+        if (totalDeltaKm > 0 && totalLitersUsed > 0) {
+          const metricLabel = v.type === "MOTORBIKE"
+            ? `${(totalDeltaKm / totalLitersUsed).toFixed(1)} km/lít`
+            : `${((totalLitersUsed / totalDeltaKm) * 100).toFixed(2)} L/100km`;
+          vehicleSummary.push({
+            vehicleId: v.id,
+            name: v.name,
+            type: v.type,
+            totalKm: totalDeltaKm,
+            totalLiters: totalLitersUsed.toFixed(1),
+            metricLabel
+          });
+        }
+      });
+
+      return { efficiencyByRowId, vehicleSummary };
+    }
+
     function renderDashboard() {
       const selectedVeh = document.getElementById("filterVehicle").value;
       const selectedCat = document.getElementById("filterCategory").value;
       const selectedMonth = document.getElementById("filterMonth").value;
+
+      const { efficiencyByRowId, vehicleSummary } = computeFuelMetrics();
 
       const filtered = expensesList.filter(item => {
         if (selectedVeh !== "ALL" && item.vehicleId !== selectedVeh) return false;
@@ -655,44 +1044,62 @@
         catMap[item.category] = (catMap[item.category] || 0) + item.amount;
       });
 
-      document.getElementById("dashTotalCost").textContent = totalCost.toLocaleString() + " đ";
-      document.getElementById("dashRecordCount").textContent = `${filtered.length} khoản chi`;
-      document.getElementById("dashFuelCost").textContent = fuelCost.toLocaleString() + " đ";
+      document.getElementById("dashTotalCost").textContent = totalCost.toLocaleString("vi-VN") + " đ";
+      document.getElementById("dashRecordCount").textContent = `${filtered.length} giao dịch`;
+      document.getElementById("dashFuelCost").textContent = fuelCost.toLocaleString("vi-VN") + " đ";
       const fuelPct = totalCost > 0 ? Math.round((fuelCost / totalCost) * 100) : 0;
       document.getElementById("dashFuelPct").textContent = `${fuelPct}% tổng chi`;
+
+      const effCard = document.getElementById("fuelEfficiencyCard");
+      const effList = document.getElementById("fuelEfficiencyList");
+      const visibleSummary = selectedVeh === "ALL"
+        ? vehicleSummary
+        : vehicleSummary.filter(s => s.vehicleId === selectedVeh);
+
+      if (visibleSummary.length > 0 && (selectedCat === "ALL" || selectedCat === "Xăng")) {
+        effCard.classList.remove("hidden");
+        effList.innerHTML = visibleSummary.map(s => `
+          <div class="flex items-center justify-between p-3 rounded-xl bg-amber-50/80 border border-amber-200">
+            <div>
+              <span class="text-xs font-extrabold text-slate-900 block">${s.name}</span>
+              <span class="text-[11px] text-slate-600 font-medium">${s.totalKm.toLocaleString("vi-VN")} km • ${s.totalLiters} lít</span>
+            </div>
+            <span class="font-mono tabular text-sm font-extrabold text-amber-900 bg-amber-200/80 px-3 py-1 rounded-lg">
+              ${s.metricLabel}
+            </span>
+          </div>
+        `).join("");
+      } else {
+        effCard.classList.add("hidden");
+      }
 
       const catContainer = document.getElementById("categoryBreakdown");
       catContainer.innerHTML = "";
       if (totalCost === 0) {
-        catContainer.innerHTML = `<span class="text-slate-400 text-xs italic">Không có giao dịch trong kỳ này.</span>`;
+        catContainer.innerHTML = `<p class="text-slate-500 font-medium text-xs py-2 text-center">Chưa có dữ liệu chi tiêu trong kỳ này</p>`;
       } else {
-        for (const [cat, val] of Object.entries(catMap)) {
+        Object.entries(catMap).sort((a, b) => b[1] - a[1]).forEach(([cat, val]) => {
           const pct = Math.round((val / totalCost) * 100);
+          const style = CATEGORY_STYLES[cat] || CATEGORY_STYLES["Khác"];
           catContainer.innerHTML += `
             <div>
               <div class="flex justify-between text-xs mb-1.5">
-                <span class="text-slate-700 font-semibold">${cat}</span>
-                <span class="mono-font text-slate-500">${val.toLocaleString()} đ <strong class="text-blue-600">(${pct}%)</strong></span>
+                <span class="text-slate-800 font-bold">${cat}</span>
+                <span class="font-mono tabular text-slate-600 font-semibold">${val.toLocaleString("vi-VN")} đ <strong class="text-slate-950">(${pct}%)</strong></span>
               </div>
-              <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-                <div class="bg-blue-600 h-2 rounded-full" style="width: ${pct}%"></div>
+              <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+                <div class="${style.bar} h-2 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
               </div>
-            </div>
-          `;
-        }
+            </div>`;
+        });
       }
 
       const timelineContainer = document.getElementById("expenseTimeline");
-      document.getElementById("timelineCount").textContent = `${filtered.length} mục`;
+      document.getElementById("timelineCount").textContent = filtered.length;
       timelineContainer.innerHTML = "";
 
       if (filtered.length === 0) {
-        timelineContainer.innerHTML = `
-          <div class="text-center py-8 text-slate-400 text-xs">
-            <i class="fa-regular fa-calendar-xmark text-3xl mb-2 block text-slate-300"></i>
-            Chưa có phát sinh chi phí nào.
-          </div>
-        `;
+        timelineContainer.innerHTML = `<p class="text-center py-8 text-slate-500 font-medium text-xs">Không có giao dịch nào phù hợp</p>`;
         return;
       }
 
@@ -701,43 +1108,56 @@
         const dateStr = dateObj.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" });
         const vInfo = vehiclesList.find(x => x.id === item.vehicleId);
         const vName = vInfo ? vInfo.name : item.vehicleId;
+        const style = CATEGORY_STYLES[item.category] || CATEGORY_STYLES["Khác"];
+        const effBadge = efficiencyByRowId[item.rowId];
 
-        let icon = "fa-receipt";
-        let iconBg = "text-slate-600 bg-slate-100";
-        if (item.category === "Xăng") { icon = "fa-gas-pump"; iconBg = "text-amber-600 bg-amber-50 border border-amber-200/50"; }
-        else if (item.category === "Điện") { icon = "fa-bolt"; iconBg = "text-emerald-600 bg-emerald-50 border border-emerald-200/50"; }
-        else if (item.category === "Bảo dưỡng") { icon = "fa-wrench"; iconBg = "text-blue-600 bg-blue-50 border border-blue-200/50"; }
-        else if (item.category === "Rửa xe") { icon = "fa-soap"; iconBg = "text-cyan-600 bg-cyan-50 border border-cyan-200/50"; }
-        else if (item.category === "Cầu đường") { icon = "fa-road"; iconBg = "text-indigo-600 bg-indigo-50 border border-indigo-200/50"; }
+        // Hiển thị tag chi tiết bảo dưỡng rõ ràng nếu ghi chú có nhiều hạng mục
+        let noteHtml = "";
+        if (item.note) {
+          if (item.category === "Bảo dưỡng" && item.note.includes(",")) {
+            const tags = item.note.split(",").map(t => t.trim()).filter(Boolean);
+            noteHtml = `<div class="flex flex-wrap gap-1 mt-1.5">${tags.map(t => `<span class="text-[10px] font-bold bg-blue-100/80 text-blue-900 border border-blue-200 px-1.5 py-0.5 rounded">${t}</span>`).join("")}</div>`;
+          } else {
+            noteHtml = `<p class="text-[11px] text-slate-700 font-medium mt-1 break-words">${item.note}</p>`;
+          }
+        }
 
         timelineContainer.innerHTML += `
-          <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/60 hover:border-slate-300 transition">
-            <div class="w-10 h-10 rounded-xl ${iconBg} flex items-center justify-center shrink-0 text-sm shadow-sm">
-              <i class="fa-solid ${icon}"></i>
-            </div>
-            <div class="flex-1 min-w-0">
-              <div class="flex justify-between items-baseline">
-                <span class="font-bold text-slate-900 text-xs truncate">${item.category} • ${vName}</span>
-                <span class="mono-font font-bold text-blue-600 text-xs shrink-0">${item.amount.toLocaleString()} đ</span>
+          <div class="flex items-start justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200 hover:border-slate-300 transition">
+            <div class="flex items-start gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-xl border ${style.badge} flex items-center justify-center shrink-0 mt-0.5">
+                <i data-lucide="${style.icon}" class="w-4 h-4"></i>
               </div>
-              <div class="text-[11px] text-slate-400 mt-0.5 flex items-center gap-2">
-                <span><i class="fa-regular fa-calendar"></i> ${dateStr}</span>
-                ${item.odo ? `<span>• ODO: <strong class="text-slate-700 mono-font">${item.odo.toLocaleString()} km</strong></span>` : ''}
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-extrabold text-slate-950 text-xs truncate">${item.category}</span>
+                  <span class="text-[11px] font-semibold text-slate-600 truncate">• ${vName}</span>
+                  ${effBadge ? `<span class="font-mono text-[10px] font-extrabold text-amber-900 bg-amber-100 border border-amber-300 px-1.5 py-0.5 rounded">${effBadge}</span>` : ''}
+                </div>
+                <div class="text-[11px] font-medium text-slate-600 mt-0.5 flex items-center gap-2 flex-wrap tabular">
+                  <span>${dateStr}</span>
+                  ${item.odo ? `<span>• <strong class="font-mono text-slate-900">${item.odo.toLocaleString("vi-VN")} km</strong></span>` : ''}
+                  ${item.liters ? `<span>• <strong class="font-mono text-amber-800">${item.liters}L</strong></span>` : ''}
+                </div>
+                ${noteHtml}
               </div>
-              ${item.note ? `<div class="text-xs text-slate-600 mt-1 italic bg-white p-2 rounded-xl border border-slate-200/60">"${item.note}"</div>` : ''}
             </div>
-            
-            <div class="flex flex-col gap-1.5 shrink-0 pl-1 border-l border-slate-200">
-              <button onclick="openEditModal(${item.rowId})" class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-500 hover:text-blue-600 flex items-center justify-center text-xs transition" title="Chỉnh sửa">
-                <i class="fa-solid fa-pen"></i>
-              </button>
-              <button onclick="deleteExpenseItem(${item.rowId})" class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-500 hover:text-red-600 flex items-center justify-center text-xs transition" title="Xóa">
-                <i class="fa-solid fa-trash"></i>
-              </button>
+
+            <div class="flex flex-col items-end gap-1.5 shrink-0">
+              <span class="font-mono tabular font-extrabold text-slate-950 text-xs">${item.amount.toLocaleString("vi-VN")} đ</span>
+              <div class="flex items-center gap-1">
+                <button onclick="openEditModal(${item.rowId})" class="w-7 h-7 rounded-lg bg-white border border-slate-300 text-slate-700 hover:text-blue-600 hover:border-blue-400 flex items-center justify-center transition" title="Sửa">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+                <button onclick="askDeleteExpense(${item.rowId})" class="w-7 h-7 rounded-lg bg-white border border-slate-300 text-slate-700 hover:text-red-600 hover:border-red-400 flex items-center justify-center transition" title="Xóa">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
             </div>
-          </div>
-        `;
+          </div>`;
       });
+
+      lucide.createIcons({ nodes: [timelineContainer] });
     }
 
     function openEditModal(rowId) {
@@ -749,14 +1169,18 @@
       document.getElementById("editCategory").value = item.category;
       document.getElementById("editAmount").value = item.amount;
       document.getElementById("editOdo").value = item.odo || "";
+      document.getElementById("editUnitPrice").value = item.unitPrice || "";
       document.getElementById("editNote").value = item.note || "";
-
+      toggleEditUnitPrice();
       document.getElementById("editExpenseModal").classList.remove("hidden");
     }
 
-    function closeEditModal() {
-      document.getElementById("editExpenseModal").classList.add("hidden");
+    function toggleEditUnitPrice() {
+      const cat = document.getElementById("editCategory").value;
+      document.getElementById("editUnitPriceWrap").classList.toggle("hidden", cat !== "Xăng");
     }
+
+    function closeEditModal() { document.getElementById("editExpenseModal").classList.add("hidden"); }
 
     async function submitEditExpense() {
       const rowId = document.getElementById("editRowId").value;
@@ -764,42 +1188,56 @@
       const category = document.getElementById("editCategory").value;
       const amount = document.getElementById("editAmount").value;
       const odo = document.getElementById("editOdo").value;
+      const unitPrice = document.getElementById("editUnitPrice").value;
       const note = document.getElementById("editNote").value;
 
       const btn = document.getElementById("saveEditBtn");
       btn.disabled = true;
-      btn.innerText = "Đang lưu...";
+      btn.textContent = "Đang lưu...";
 
       try {
-        const res = await callBackend("updateExpense", { rowId, date, category, amount, odo, note });
-        btn.disabled = false;
-        btn.innerText = "Lưu Thay Đổi";
-
+        const res = await callBackend("updateExpense", { rowId, date, category, amount, odo, unitPrice, note });
         if (res.success) {
           closeEditModal();
+          showToast("Đã cập nhật giao dịch");
           loadData();
         } else {
-          alert("Lỗi: " + res.error);
+          showToast(res.error, "error");
         }
       } catch (err) {
+        showToast(err.message, "error");
+      } finally {
         btn.disabled = false;
-        btn.innerText = "Lưu Thay Đổi";
-        alert("Lỗi: " + err.message);
+        btn.textContent = "Cập nhật";
       }
     }
 
-    async function deleteExpenseItem(rowId) {
-      if (!confirm("Bạn có chắc chắn muốn xóa mục chi phí này không?")) return;
+    function askDeleteExpense(rowId) {
+      pendingDeleteRowId = rowId;
+      document.getElementById("confirmDeleteModal").classList.remove("hidden");
+      document.getElementById("confirmDeleteBtn").onclick = executeDeleteExpense;
+    }
+
+    function closeDeleteConfirm() {
+      pendingDeleteRowId = null;
+      document.getElementById("confirmDeleteModal").classList.add("hidden");
+    }
+
+    async function executeDeleteExpense() {
+      if (!pendingDeleteRowId) return;
+      const rowId = pendingDeleteRowId;
+      closeDeleteConfirm();
 
       try {
         const res = await callBackend("deleteExpense", { rowId });
         if (res.success) {
+          showToast("Đã xóa giao dịch");
           loadData();
         } else {
-          alert("Lỗi xóa: " + res.error);
+          showToast(res.error, "error");
         }
       } catch (err) {
-        alert("Lỗi kết nối: " + err.message);
+        showToast(err.message, "error");
       }
     }
 
@@ -814,11 +1252,11 @@
       const odo = document.getElementById("newVehOdo").value;
       const photoInput = document.getElementById("newVehPhotoInput");
 
-      if (!name || !plate) return alert("Vui lòng điền tên xe và biển số!");
+      if (!name || !plate) return showToast("Vui lòng nhập tên xe và biển số", "error");
 
       const btn = document.getElementById("submitNewVehBtn");
       btn.disabled = true;
-      btn.innerText = "Đang lưu...";
+      btn.textContent = "Đang lưu...";
 
       let imageBase64 = "";
       if (photoInput.files && photoInput.files.length > 0) {
@@ -827,22 +1265,22 @@
 
       try {
         const res = await callBackend("addNewVehicle", { name, plate, type, fuel, odo, imageBase64 });
-        btn.disabled = false;
-        btn.innerText = "Tạo Xe";
         if (res.success) {
           closeAddVehicleModal();
           document.getElementById("newVehName").value = "";
           document.getElementById("newVehPlate").value = "";
           document.getElementById("newVehOdo").value = "";
           document.getElementById("newVehPhotoInput").value = "";
+          showToast("Đã thêm xe vào Garage");
           loadData();
         } else {
-          alert("Lỗi: " + res.error);
+          showToast(res.error, "error");
         }
       } catch (err) {
+        showToast(err.message, "error");
+      } finally {
         btn.disabled = false;
-        btn.innerText = "Tạo Xe";
-        alert("Lỗi kết nối: " + err.message);
+        btn.textContent = "Lưu vào Garage";
       }
     }
 
@@ -862,8 +1300,7 @@
             }
             canvas.width = width;
             canvas.height = height;
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, width, height);
+            canvas.getContext("2d").drawImage(img, 0, 0, width, height);
             resolve(canvas.toDataURL("image/jpeg", 0.75).split(",")[1]);
           };
           img.src = e.target.result;
@@ -873,16 +1310,16 @@
     }
 
     function triggerCamera() {
-      if (vehiclesList.length === 0) return alert("Vui lòng thêm xe trước!");
+      if (vehiclesList.length === 0) return showToast("Vui lòng thêm xe trước", "error");
       document.getElementById('cameraInput').click();
     }
 
     function triggerGallery() {
-      if (vehiclesList.length === 0) return alert("Vui lòng thêm xe trước!");
+      if (vehiclesList.length === 0) return showToast("Vui lòng thêm xe trước", "error");
       document.getElementById('galleryInput').click();
     }
 
-    function handleFileSelected(input) {
+    async function handleFileSelected(input) {
       if (!input.files || input.files.length === 0) return;
       const file = input.files[0];
       const preview = document.getElementById("imagePreview");
@@ -891,46 +1328,28 @@
 
       preview.src = URL.createObjectURL(file);
       previewContainer.classList.remove("hidden");
-      statusDiv.classList.remove("hidden");
-      statusDiv.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-blue-600 mr-1.5"></i> Gemini AI đang phân tích mặt đồng hồ ODO...`;
+      statusDiv.className = "mt-3 text-xs py-2.5 px-3 rounded-xl bg-blue-100 border border-blue-200 text-blue-800 font-bold flex items-center justify-center gap-2";
+      statusDiv.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Gemini AI đang đọc chỉ số ODO...</span>`;
+      lucide.createIcons({ nodes: [statusDiv] });
 
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const img = new Image();
-        img.onload = async function() {
-          const canvas = document.createElement("canvas");
-          const MAX_WIDTH = 1200;
-          let width = img.width;
-          let height = img.height;
-          if (width > MAX_WIDTH) {
-            height *= MAX_WIDTH / width;
-            width = MAX_WIDTH;
-          }
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, width, height);
+      const base64Data = await readFileAsCompressedBase64(file);
 
-          const base64Data = canvas.toDataURL("image/jpeg", 0.7).split(",")[1];
-
-          try {
-            const res = await callBackend("processOdoImage", { base64Data: base64Data, mimeType: "image/jpeg" });
-            if (res.success && res.odo) {
-              document.getElementById("odoInput").value = res.odo;
-              statusDiv.className = "mt-3 text-center text-xs py-2.5 px-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold";
-              statusDiv.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1.5"></i> Đã nhận diện ODO: <strong class="mono-font text-slate-900 text-sm">${res.odo.toLocaleString()} km</strong>`;
-            } else {
-              statusDiv.className = "mt-3 text-center text-xs py-2.5 px-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 font-medium";
-              statusDiv.innerHTML = `<i class="fa-solid fa-circle-question text-amber-600 mr-1.5"></i> Không đọc rõ ODO. Bạn hãy kiểm tra lại nhé.`;
-            }
-          } catch (err) {
-            statusDiv.className = "mt-3 text-center text-xs py-2.5 px-3 rounded-2xl bg-red-50 border border-red-200 text-red-700 font-medium";
-            statusDiv.innerHTML = "Lỗi nhận diện ảnh: " + err.message;
-          }
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
+      try {
+        const res = await callBackend("processOdoImage", { base64Data, mimeType: "image/jpeg" });
+        if (res.success && res.odo) {
+          document.getElementById("odoInput").value = res.odo;
+          statusDiv.className = "mt-3 text-xs py-2.5 px-3 rounded-xl bg-emerald-100 border border-emerald-300 text-emerald-900 font-bold flex items-center justify-center gap-2";
+          statusDiv.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-700"></i><span>Đã nhận diện: <strong class="font-mono">${res.odo.toLocaleString("vi-VN")} km</strong></span>`;
+          showToast(`Đã điền ODO: ${res.odo.toLocaleString("vi-VN")} km`);
+        } else {
+          statusDiv.className = "mt-3 text-xs py-2.5 px-3 rounded-xl bg-amber-100 border border-amber-300 text-amber-900 font-bold flex items-center justify-center gap-2";
+          statusDiv.innerHTML = `<i data-lucide="help-circle" class="w-4 h-4 text-amber-700"></i><span>Không đọc rõ số ODO, vui lòng nhập tay</span>`;
+        }
+        lucide.createIcons({ nodes: [statusDiv] });
+      } catch (err) {
+        statusDiv.className = "mt-3 text-xs py-2.5 px-3 rounded-xl bg-red-100 border border-red-300 text-red-800 font-bold flex items-center justify-center gap-2";
+        statusDiv.textContent = err.message;
+      }
     }
 
     async function saveData() {
@@ -939,33 +1358,40 @@
       const odo = document.getElementById("odoInput").value;
       const category = document.getElementById("categorySelect").value;
       const amount = document.getElementById("amountInput").value;
+      const unitPrice = document.getElementById("unitPriceInput").value;
       const note = document.getElementById("noteInput").value;
 
-      if (!vId) return alert("Vui lòng chọn hoặc thêm xe trước!");
+      if (!vId) return showToast("Vui lòng thêm xe trước khi lưu", "error");
+
+      if (category === "Xăng" && unitPrice) {
+        localStorage.setItem("last_fuel_unit_price", unitPrice);
+      }
 
       const saveBtn = document.getElementById("saveBtn");
       saveBtn.disabled = true;
-      saveBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Đang lưu...`;
+      saveBtn.innerHTML = `<i data-lucide="loader-2" class="w-4.5 h-4.5 animate-spin"></i><span>Đang lưu...</span>`;
+      lucide.createIcons({ nodes: [saveBtn] });
 
       try {
-        const res = await callBackend("saveRecord", { vehicleId: vId, date: date, odo: odo, category: category, amount: amount, note: note });
-        saveBtn.disabled = false;
-        saveBtn.innerHTML = `<i class="fa-solid fa-check"></i> Lưu Chi Phí`;
-
+        const res = await callBackend("saveRecord", { vehicleId: vId, date, odo, category, amount, unitPrice, note });
         if (res.success) {
           document.getElementById("amountInput").value = "";
           document.getElementById("noteInput").value = "";
+          selectedMaintenanceItems = [];
           document.getElementById("imagePreviewContainer").classList.add("hidden");
           document.getElementById("aiStatus").classList.add("hidden");
-          alert("Đã lưu thành công!");
+          updateFuelPreview();
+          showToast("Đã lưu chi phí thành công");
           loadData();
         } else {
-          alert("Lỗi: " + res.error);
+          showToast(res.error, "error");
         }
       } catch (err) {
+        showToast(err.message, "error");
+      } finally {
         saveBtn.disabled = false;
-        saveBtn.innerHTML = `<i class="fa-solid fa-check"></i> Lưu Chi Phí`;
-        alert("Lỗi: " + err.message);
+        saveBtn.innerHTML = `<i data-lucide="check-circle-2" class="w-4.5 h-4.5"></i><span>Lưu chi phí</span>`;
+        lucide.createIcons({ nodes: [saveBtn] });
       }
     }
   </script>
